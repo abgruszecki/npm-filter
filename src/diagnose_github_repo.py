@@ -30,6 +30,7 @@ class RepoWalker():
 	name = "npm-pkgs"
 	VERBOSE_MODE = False
 	RM_AFTER_CLONING = False
+	IN_PLACE = False
 	SCRIPTS_OVER_CODE = []
 	CUSTOM_SETUP_SCRIPTS = []
 	CUSTOM_LOCK_FILES = []
@@ -87,6 +88,7 @@ class RepoWalker():
 		self.IGNORED_COMMANDS = cf_dict.get( "ignored_commands", self.IGNORED_COMMANDS)
 		self.IGNORED_SUBSTRINGS = cf_dict.get( "ignored_substrings", self.IGNORED_SUBSTRINGS)
 		self.RM_AFTER_CLONING = cf_dict.get( "rm_after_cloning", self.RM_AFTER_CLONING)
+		self.IN_PLACE = cf_dict.get("in_place", self.IN_PLACE)
 		# scripts and query file location is relative to the config file
 		self.SCRIPTS_OVER_CODE = [ os.path.abspath(os.path.dirname(config_file if config_file else __file__)) + "/" + p 
 											for p in cf_dict.get( "scripts_over_code", self.SCRIPTS_OVER_CODE)]
@@ -138,7 +140,7 @@ class RepoWalker():
 			package_name = get_name_from_path( self.repo_local_dir)
 			json_results = diagnose_local_dir(self.repo_local_dir, self)
 			json_results["metadata"] = {}
-			json_results["metadata"]["repo_local_dir"] = repo_local_dir
+			json_results["metadata"]["repo_local_dir"] = self.repo_local_dir
 			with open(self.output_dir + "/" + package_name + '__results.json', 'w') as f:
 				json.dump( json_results, f, indent=4)
 
@@ -148,6 +150,7 @@ argparser.add_argument("--repo_list_file", metavar="rlistfile", type=str, nargs=
 argparser.add_argument("--repo_link", metavar="rlink", type=str, nargs='?', help="single repo link")
 argparser.add_argument("--repo_local_dir", metavar="rlocallink", type=str, nargs='?', help="path to local directory that has the repo code")
 argparser.add_argument("--repo_link_and_SHA", metavar="rlink_and_SHA", type=str, nargs='*', help="single repo link, with optional commit SHA")
+argparser.add_argument("--in_place", action="store_true", help="for --repo_local_dir, run install/build/test in that directory instead of copying into TESTING_REPOS")
 argparser.add_argument("--config", metavar="config_file", type=str, nargs='?', help="path to config file")
 argparser.add_argument("--output_dir", metavar="output_dir", type=str, nargs='?', help="directory for results to be output to")
 args = argparser.parse_args()
@@ -179,6 +182,7 @@ if args.repo_link_and_SHA:
 	repo_links += [' '.join(args.repo_link_and_SHA)]
 walker.set_repo_links( repo_links)
 walker.set_local_repo_path(repo_local_dir)
+if args.in_place:
+	walker.IN_PLACE = True
 walker.iterate_over_repos()
 	
-

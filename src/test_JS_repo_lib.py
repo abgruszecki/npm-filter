@@ -280,7 +280,7 @@ def on_diagnose_exit( json_out, crawler, cur_dir, repo_name):
 	# move back to the original working directory
 	if repo_name != "":
 		os.chdir( cur_dir)
-		if crawler.RM_AFTER_CLONING:
+		if crawler.RM_AFTER_CLONING and (not getattr(crawler, "IN_PLACE", False)):
 			run_command( "rm -rf TESTING_REPOS/" + repo_name)
 	return( json_out)
 
@@ -332,6 +332,9 @@ def diagnose_local_dir(repo_dir, crawler):
 		return( on_diagnose_exit( json_out, crawler, cur_dir, repo_name))
 	
 	print("Diagnosing: " + repo_name + " --- from: " + repo_dir)
+	if getattr(crawler, "IN_PLACE", False):
+		os.chdir(repo_dir)
+		return( diagnose_repo_name(repo_name, crawler, json_out, cur_dir, already_in_repo=True))
 	if not os.path.isdir("TESTING_REPOS"):
 		os.mkdir("TESTING_REPOS")
 	os.chdir("TESTING_REPOS")
@@ -350,9 +353,11 @@ def diagnose_local_dir(repo_dir, crawler):
 	# diagnose the repo dir
 	return( diagnose_repo_name(repo_name, crawler, json_out, cur_dir))
 
-def diagnose_repo_name(repo_name, crawler, json_out, cur_dir, commit_SHA=None):
+def diagnose_repo_name(repo_name, crawler, json_out, cur_dir, commit_SHA=None, already_in_repo=False):
 	# move into the repo and begin testing
-	os.chdir( repo_name)
+	if not already_in_repo:
+		os.chdir( repo_name)
+	repo_dir = os.path.abspath(os.getcwd())
 
 	# checkout the specified commit if needed
 	if commit_SHA:
@@ -480,7 +485,7 @@ def diagnose_repo_name(repo_name, crawler, json_out, cur_dir, commit_SHA=None):
 			# - create QL database (with name repo_name)
 			# - save the result of the query.ql in repo_name__query__results.csv
 			# - clean up: delete the bqrs file
-			error, output, retcode = run_command( "src/runQuery.sh TESTING_REPOS/" + repo_name + " " 
+			error, output, retcode = run_command( "src/runQuery.sh " + repo_dir + " "
 													+ repo_name + " " + query + " " + crawler.output_dir)
 			if crawler.VERBOSE_MODE:
 				query_output = output.decode('utf-8') + error.decode('utf-8')
@@ -489,9 +494,9 @@ def diagnose_repo_name(repo_name, crawler, json_out, cur_dir, commit_SHA=None):
 				json_out["QL_queries"][query]["output"] = query_output
 			if retcode != 0:
 				json_out["QL_queries"][query]["ERROR"] = True
-		if crawler.RM_AFTER_CLONING:
+		if crawler.RM_AFTER_CLONING and (not getattr(crawler, "IN_PLACE", False)):
 			run_command( "rm -rf QLDBs/" + repo_name)
-		os.chdir( "TESTING_REPOS/" + repo_name)
+		os.chdir( repo_dir)
 
 
 	return( on_diagnose_exit( json_out, crawler, cur_dir, repo_name))

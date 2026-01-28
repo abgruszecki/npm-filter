@@ -21,6 +21,7 @@ python src/diagnose_github_repo.py
 			[--repo_link [rlink]] 
 			[--repo_link_and_SHA [rlink_and_SHA]] 
 			[--repo_local_dir [path_to_local_dir]]
+			[--in_place]
 			[--config [config_file]]
                         [--output_dir [output_dir]]
 ```
@@ -37,6 +38,7 @@ All arguments are optional, although the tool will not do anything if no repo li
 * `--repo_link [rlink]`: a link to a single GitHub repo to be analyzed, e.g., `https://github.com/expressjs/body-parser`
 * `--repo_link_and_SHA [rlink_and_SHA]`: a link to a single GitHub repo to be analyzed, followed by a space-delimited commit SHA to analyze the repo at, e.g., `https://github.com/expressjs/body-parser 	d0a214b3beded8a9cd2dcb51d355f92c9ead81d4`
 * `repo_local_dir`: path to a local directory containing the source code of a repo/package to be diagnosed
+* `--in_place`: only relevant when using `--repo_local_dir`. If set, run installation/build/test in that directory rather than copying the repo into `TESTING_REPOS/`. This can also be set via config as `meta_info.in_place`.
 * `--config [config_file]`: path to a configuration file for the tool (config options explained in [the config file section](#configuration-file)) 
 * `--output_dir [output_dir]`: path to a directory in which to output the tool's results files (shape of results are explained in [the output section](#output))
 
@@ -267,4 +269,3 @@ npm-filter produces JSON results files for each package or repo that is analyzed
 ## Running tests
 
 Instructions on setting up and running the npm-filter test suite are included [in the `tests` directory](https://github.com/emarteca/npm-filter/blob/master/tests).
-
